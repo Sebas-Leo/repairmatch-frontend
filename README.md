@@ -6,7 +6,9 @@
 
 **En producción:** https://repairmatch-frontend.vercel.app
 
-Base con React + TypeScript: autenticación y sesión, rutas protegidas por rol, cliente HTTP autenticado, piezas compartidas de experiencia de usuario (carga diferida, errores, avisos y reintentos) y verificaciones automatizadas. Las pantallas, los tipos y las funciones de API de cada funcionalidad los entrega cada responsable de módulo (ver «Reparto inicial del trabajo» y «Cómo agregar tu módulo»).
+Aplicación web con React y TypeScript. El cliente publica solicitudes, compara propuestas, sigue el servicio y deja reseñas; el técnico gestiona su perfil, su zona de cobertura y sus propuestas. Incluye sesión con rutas protegidas por rol, verificación de identidad, un cliente HTTP autenticado, piezas compartidas de experiencia de usuario (carga diferida, errores, avisos y reintentos) y verificaciones automatizadas.
+
+La API que consume está en [repairmatch-backend](https://github.com/Sebas-Leo/repairmatch-backend).
 
 ## Iniciar en local
 
@@ -94,9 +96,8 @@ Agrega carpetas por funcionalidad solo cuando implementes comportamiento real. M
    ```
 
 4. Lee la sesión con `useAuth()` (`user`, `status`); nunca accedas a los tokens. El guard del área ya garantiza el rol, pero la autorización real la hace el backend.
-5. Las páginas de inicio (`ClientHomePage`, `TechnicianHomePage`) son marcadores de posición: el módulo dueño de cada flujo las reemplaza.
-6. Muestra los estados de carga, error y reintento con las piezas compartidas (`LoadingState`, `ErrorState`, `describeApiError`, `useToast`, `useSubmitGuard`) en lugar de crear las tuyas.
-7. Antes de abrir tu PR ejecuta `npm run verify`.
+5. Muestra los estados de carga, error y reintento con las piezas compartidas (`LoadingState`, `ErrorState`, `describeApiError`, `useToast`, `useSubmitGuard`) en lugar de crear las tuyas.
+6. Antes de abrir tu PR ejecuta `npm run verify`.
 
 ## Autenticación y sesión
 
@@ -108,7 +109,6 @@ Agrega carpetas por funcionalidad solo cuando implementes comportamiento real. M
 - **Cierre de sesión.** Se limpia el estado local de inmediato y después se llama a `POST /auth/logout` sin esperar que tenga éxito.
 - **Rutas.** `/login`, `/register`, `/` (redirige según el rol), `/client/*` (solo `CLIENT`), `/technician/*` (solo `TECHNICIAN`), `/unauthorized` (rol incorrecto) y `*` (404). Un visitante anónimo es enviado a `/login` y, al iniciar sesión, vuelve a donde quería ir si su rol puede abrirlo; si no, va al inicio de su rol.
 - **Varias pestañas y tiempos de espera.** Si otra pestaña cierra sesión o cambia de cuenta (evento `storage`), esta pestaña pasa a `anonymous`. Las llamadas de autenticación tienen un tiempo de espera, y los resultados de operaciones que terminan después de un cierre o cambio de sesión se descartan.
-- **Pendiente.** Las pruebas E2E siguen pospuestas (ver más abajo).
 
 ## Cliente HTTP (axios)
 
@@ -315,21 +315,9 @@ La rúbrica del Proyecto 2 pide esta tabla. El docente multiplica la nota grupal
 | Ariana Belen Blanco Anicama    | becomon            | Backend: base Spring Boot, identidad (registro, JWT, refresh, CORS), permisos y Postman; web: subida de fotos desde archivos, evidencias en solicitudes, resumen del inicio y pruebas (PR #20 y #21); móvil: módulo de cámara y galería, subida sin firma a Cloudinary, evidencias, indicador de carga y mensajes de error de red, y pruebas (PR #1 y #12)                                                                                      | 100 %         |
 | Camila Araceli Alfaro Chuquino | camilaalfaro-afk   | Backend: solicitudes, evidencias, ciclo de la solicitud y contenedor Docker; web: ciclo de vida de los servicios y reseñas (PR #12, #15 y #16)                                                                                                                                                                                                                                                                                                  | 100 %         |
 
-## Reparto inicial del trabajo
+## Pruebas
 
-**Propuesta ajustable, no un acuerdo confirmado del equipo.** Estos módulos todavía no están implementados. Cada responsable entrega la interfaz de su módulo, la integración con la API, los estados de carga y error, y las pruebas; no solamente documentación o pruebas.
-
-| Responsable        | Módulo propuesto                                                    |
-| ------------------ | ------------------------------------------------------------------- |
-| Sebas-Leo          | Autenticación, sesión y navegación según el rol                     |
-| AdrianPacheco12343 | Solicitudes del cliente y catálogo de electrodomésticos             |
-| andrehcv           | Perfil del técnico, zonas de servicio y visualización de reputación |
-| becomon            | Propuestas: oportunidades, envío, listado y aceptación              |
-| camilaalfaro-afk   | Seguimiento del servicio, cambios de estado y calificaciones        |
-
-Orden de integración: sesión → solicitudes/perfil → propuestas → servicios. Confirmen cada flujo con el contrato del backend antes de implementarlo y coordinen los cambios en el código compartido.
-
-Las pruebas de extremo a extremo (E2E) en navegador se posponen para mantener ligera esta base; las pruebas unitarias no cubren la integración real entre navegador y backend. Reincorpórenlas con el primer flujo real de sesión (responsable propuesto: Sebas-Leo).
+`npm run verify` ejecuta las pruebas unitarias y de componentes. Todavía no hay pruebas de extremo a extremo (E2E) en navegador, así que la integración real con el backend se comprueba a mano.
 
 ## Despliegue
 
